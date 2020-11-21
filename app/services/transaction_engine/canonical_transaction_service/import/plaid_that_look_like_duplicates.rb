@@ -31,7 +31,11 @@ module TransactionEngine
         private
 
         def unprocessed_plaid_with_duplicate_hashes
-          plaid_hts.where('id in (?)', duplicate_ht_ids).where('id not in (?)', previously_processed_ht_ids)
+          plaid_hts.where('id in (?)', diff_ht_ids)
+        end
+
+        def diff_ht_ids
+          @diff_ht_ids ||= duplicate_ht_ids - previously_processed_ht_ids
         end
 
         def plaid_hts
