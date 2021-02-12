@@ -8,7 +8,7 @@ module PendingEventMappingEngine
 
           # 1. identify canceled/rejected check
           if check.canceled? || check.rejected?
-            # 2. mark this as decliend
+            # 2. mark this as declined
             attrs = {
               canonical_pending_transaction_id: cpt.id
             }
