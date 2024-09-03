@@ -23,7 +23,7 @@ class Event
   class Plan
     class CardsOnly < Standard
       def label
-        "card-only plan (#{revenue_fee_label})"
+        "card-only"
       end
 
       def description
