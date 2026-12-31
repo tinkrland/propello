@@ -235,7 +235,7 @@ GEM
     comma (4.8.0)
       activesupport (>= 4.2.0)
     concurrent-ruby (1.3.8)
-    connection_pool (3.0.2)
+    connection_pool (3.0.3)
     console1984 (0.2.2)
       irb (~> 1.13)
       parser
@@ -760,7 +760,7 @@ GEM
     redcarpet (3.6.0)
     redis (5.4.1)
       redis-client (>= 0.22.0)
-    redis-client (0.29.0)
+    redis-client (0.32.0)
       connection_pool
     regexp_parser (2.12.0)
     relaxed-rubocop (2.5)
@@ -857,7 +857,7 @@ GEM
     secure_headers (7.3.0)
       cgi (>= 0.1)
     securerandom (0.4.1)
-    sidekiq (8.1.7)
+    sidekiq (8.1.8)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
       logger (>= 1.7.0)
@@ -1105,7 +1105,7 @@ DEPENDENCIES
   rubyzip (>= 2.3.0, < 3.0)
   safely_block
   secure_headers
-  sidekiq (~> 8.1.7)
+  sidekiq (~> 8.1.8)
   sidekiq-cron (~> 2.4)
   simplecov
   sprockets-rails (~> 3.5)
