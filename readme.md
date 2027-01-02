@@ -49,9 +49,13 @@ paying, on the owner's behalf, tied to the identity of whoever sends the payment
 - **a2p.** an agent pays a person on its owner's behalf.
 - **a2b.** an agent pays a business for goods, services or invoices.
 
+it also owns the **subscription an agent buys**: the recurring services it relies on, tracked, renewed and cancelled here, because every renewal is an outbound charge that has to clear the caps like any other payment. one subscription has two sides, bought in payables and sold in receivables.
+
 ### receivables
 
-getting paid, too. incoming money attaches to the agent's identity and lands where the owner expects. this module also owns the **subscription lifecycle**: start, track, renew and cancel the recurring services an agent relies on, so a legible money history stays attributable to the right agent.
+getting paid, too. incoming money attaches to the agent's identity and lands where the owner expects, matched to the node on the ach credit webhook so a settlement is never a mystery.
+
+this is also where a **subscription you sell** lives. when the agent is the saas, the money arrives as revenue: a merchant of record like **paddle** sits in front and carries tax, invoicing and chargebacks, with stripe underneath it for processing. the module tracks the subscriber, the renewal schedule and the payout, and posts each settlement against the node that earned it.
 
 ### wallet (later versions)
 
@@ -110,4 +114,3 @@ also new: agent identity with immutable ids, organization membership with perms,
 1. **who funds a personal wallet?** the owner directly, or the organization as an allocation. this decides whether an agent's personal money is ever project money.
 2. **are caps set per agent or per agent per organization?** the same agent spending in two projects is realistic, and it decides whether caps hang off the membership or off the node.
 3. **slash or stripe first?** both are named, and only one should ship in v1.
-4. **does a subscription belong to receivables or payables?** the site puts it in receivables, but it is an outbound recurring charge, so it touches caps either way.
