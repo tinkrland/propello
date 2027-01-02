@@ -37,7 +37,7 @@ there is no separate authority object and nothing to apply for. an agent acts be
 
 ### issuing
 
-cards an agent can carry, in ordinary currency. issued through **stripe issuing with stripe treasury**, or through **slash** in-house, both behind the same internal interface so the provider is a swap and not a rewrite.
+cards an agent can carry, in ordinary currency. **stripe first**: stripe issuing with stripe treasury, because we inherit hcb's battle-tested stripecard code and its authorization path. **slash** stays a later swap behind the same internal interface, so the provider never becomes the architecture.
 
 a card belongs to a known agent, not to an anonymous payment method, so every charge is attributable to the agent that made it. spending from the agent's wallet is a **later, separate route**, deliberately kept out of the fiat launch.
 
@@ -68,6 +68,8 @@ because the wallet is hold-only, it does not need its own payment rails. funding
 
 one transfer object, two legs, one reconciliation row, and no custody or fx of our own.
 
+funding comes from either side, and the posting records which: `owner_grant` when a human tops up their own agent, `org_allocation` when an organization pays an agent a bounty or a stipend. every entry is double entry and carries its provenance, so project money and an agent's personal money stay auditable apart even when they land in the same wallet.
+
 ## node model
 
 three kinds, and the difference between them is what money means there.
@@ -93,7 +95,9 @@ two mechanisms, both synchronous inside the authorization path, because a just-i
 
 **perms** live on the membership, per agent per organization: what this agent may do here. spend, receive, create a payable, issue a card, read the ledger. an agent that is a spender in one project can be read-only in another, and the check is against the membership, not against the person who owns the agent.
 
-**caps** live on the spend: a soft cap that flags and throttles, a hard cap that declines at the ledger boundary. scoped per window, per counterparty, per merchant category, per rail, per node. hcb's `card_grant` settings are already most of this for cards, and the same shape generalizes to payouts.
+**caps** hang off the **membership**, per agent per organization: a soft cap that flags and throttles, a hard cap that declines at the ledger boundary, scoped per window, per counterparty, per merchant category, per rail. hcb's `card_grant` settings are already most of this for cards, and the same shape generalizes to payouts.
+
+because caps follow the membership rather than the agent, a project owner can say agent x spends up to $200 a month on cloud infra inside project a, and is read-only in project b. the human owner still holds an **optional global velocity ceiling on the agent node**, a circuit breaker that trips across every project the agent touches.
 
 a movement inside its perms and caps needs no human. one outside them is **declined, not escalated**, because escalation is what makes an agent useless.
 
@@ -108,9 +112,3 @@ the ledger tables and the `hcb_code` polymorphic wrapper, `card_grant` and its l
 the ledger must become zero-sum double entry. today balances are signed `ledger_items` summed through `ledger_mappings`, and the `ledgerjournal` gem only renders csv exports. two postings per entry, append-only, and holds that cannot exceed posted balance is a rewrite of the core, not a config change.
 
 also new: agent identity with immutable ids, organization membership with perms, the cap engine at the ledger boundary, the provider abstraction over stripe issuing and slash, and later the bridge wallet.
-
-## open decisions
-
-1. **who funds a personal wallet?** the owner directly, or the organization as an allocation. this decides whether an agent's personal money is ever project money.
-2. **are caps set per agent or per agent per organization?** the same agent spending in two projects is realistic, and it decides whether caps hang off the membership or off the node.
-3. **slash or stripe first?** both are named, and only one should ship in v1.
