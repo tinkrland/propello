@@ -1,0 +1,25 @@
+default: &defaults
+  name: "HCB"
+
+  push_api_key: <%= Credentials.fetch(:APPSIGNAL) %>
+
+  ignore_errors:
+    - ActionController::BadRequest
+    - ActionController::InvalidAuthenticityToken
+    - ActionController::InvalidCrossOriginRequest
+    - ActionController::MethodNotAllowed
+    - ActionController::ParameterMissing
+    - ActionController::RoutingError
+    - ActionController::UnknownFormat
+    - ActionController::UnknownHttpMethod
+    - ActionDispatch::Http::MimeNegotiation::InvalidType
+    - ActionDispatch::Http::Parameters::ParseError
+    - ActiveRecord::RecordNotFound
+    - RTesseract::Error
+    - Sidekiq::Shutdown
+    - UserService::EnrollSmsAuth::SMSEnrollmentError
+
+production:
+  <<: *defaults
+  active: true
+  revision: "<%= ENV["HATCHBOX_REVISION"] %>"

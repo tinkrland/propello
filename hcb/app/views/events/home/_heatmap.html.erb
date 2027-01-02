@@ -1,0 +1,49 @@
+<%= turbo_frame_tag "transaction_heatmap" do %>
+  <% if @past_year_transactions_count > 0 %>
+    <div class="card card--breakdown p-4 flex-1 flex flex-col overflow-visible">
+      <h4 class="text-muted uppercase text-sm font-bold mt-0 mb-3" style="font-size: 16px">
+        <%= @past_year_transactions_count %> <%= "transaction".pluralize(@past_year_transactions_count) %> in the past
+        year
+      </h4>
+
+      <div class="grid-container mb2">
+        <% days = @heatmap.to_a %>
+        <% 7.times do |x| %>
+          <% 53.times do |y| %>
+            <% date, entry = days[y * 7 + x] %>
+            <% label = Date.iso8601(date).strftime("%B %d, %Y") %>
+
+            <% if entry > 0 %>
+              <div class="grid-item tooltipped tooltipped--s border-transparent"
+                   aria-label="<%= "#{label}: #{render_money(entry)}" %>"
+                   style="background-color: rgba(57, 211, 83, <%= Math.log(entry + 1) / Math.log(@maximum_positive_change + 1) %>)">
+              </div>
+            <% elsif entry < 0 %>
+              <%# WebKit treats the hyphen before "$" as a line break opportunity, so a tooltip that wraps strands "-" at the end of the first line. The word joiner glues the sign to the amount so the whole negative moves to the new line. %>
+              <% amount = render_money(entry).sub("-", "-\u2060") %>
+              <div class="grid-item tooltipped tooltipped--s border-transparent"
+                   aria-label="<%= "#{label}: #{amount}" %>"
+                   style="background-color: rgba(248, 81, 73, <%= Math.log(entry.abs + 1) / Math.log(@maximum_negative_change.abs + 1) %>)">
+              </div>
+            <% else %>
+              <div class="grid-item tooltipped tooltipped--s bg-snow border dark:border-dark dark:bg-darkless"
+                   aria-label="<%= label %>"></div>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-6">
+        <div class="flex items-center gap-2">
+          <div class="w-3.5 h-3.5 rounded-[3px]" style="background-color: rgb(57, 211, 83)"></div>
+          <span class="text-sm">More income</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="w-3.5 h-3.5 rounded-[3px]" style="background-color: rgb(248, 81, 73)"></div>
+          <span class="text-sm">More spending</span>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>

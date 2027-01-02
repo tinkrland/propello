@@ -1,0 +1,8 @@
+<p>
+We got your <%= "receipt".pluralize(@receipts_count) %>, thanks! And we've used <%= @receipts_count == 1 ? "it" : "them" %> to start a reimbursement report. <%= link_to "View your report", @report %> on HCB.
+</p>
+
+<p>
+  From,<br>
+  The HCB Team
+</p>

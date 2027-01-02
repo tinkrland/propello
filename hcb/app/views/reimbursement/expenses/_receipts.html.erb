@@ -1,0 +1,28 @@
+<%# locals: (expense:, error: nil) -%>
+<%#
+  An expense's receipts: the same gallery as a transaction page (see
+  ledger/items/show and .receipts-gallery), fitted to the expense card's
+  right-hand column. ReceiptsController replaces this whole frame whenever one
+  of the expense's receipts changes, with an `error` after a failed upload.
+%>
+<%= turbo_frame_tag "receipts_for_#{expense.id}" do %>
+  <% if expense.is_fee? %>
+    <p class="my-0">This fee is imposed by Wise to process your transaction. <%= link_to "Learn more about Wise on HCB →", "https://help.hcb.hackclub.com/article/65-wise" %></p>
+  <% else %>
+    <div class="receipts-gallery">
+      <%= render "receipts/list_v2", receipts: expense.receipts_for_display, list_id: dom_id(expense, :receipts_list), show_delete_button: !expense.report.locked?, turbo_for_deletion: true %>
+      <% if allowed_to?(:update?, expense) %>
+        <%= render partial: "receipts/form_v3", locals: {
+              receiptable: expense,
+              enable_linking: true,
+              upload_method: "expense_report",
+              restricted_dropzone: true,
+              turbo: true,
+              # Several expenses share a page, so each file input needs its own id for its label
+              file_input_id: dom_id(expense, :receipt_file),
+              error:
+            } %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

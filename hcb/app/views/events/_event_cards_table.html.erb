@@ -1,0 +1,51 @@
+<% if stripe_cards.blank? %>
+  <%= blankslate "You don't have any #{status} cards yet" %>
+<% else %>
+  <article class="table-container">
+    <table class="stripe-cards-table">
+      <thead>
+      <tr>
+        <th>Cardholder</th>
+        <th>Number</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th class="text-right">Issued on</th>
+      </tr>
+      </thead>
+      <tbody>
+      <% linkable = allowed_to?(:open_card_page?, @event) && !@event.demo_mode %>
+      <% stripe_cards.each do |c| %>
+        <tr class="<%= "clickable" if linkable %>">
+          <%# Cardholder %>
+          <td class="ph-mask">
+            <%= c.user.name || c.stripe_name || c.user.full_name %>
+          </td>
+
+          <%# Card number %>
+          <td class="ph-mask">
+            <%= c.hidden_card_number_with_last_four if allowed_to?(:view_card_number?, @event) %>
+            <%= c.hidden_card_number unless allowed_to?(:view_card_number?, @event) %>
+          </td>
+
+          <%# Type %>
+          <td>
+            <%= c.virtual? ? "Virtual" : "Physical" %>
+          </td>
+
+          <%# Status %>
+          <td>
+            <span class="ml0 badge bg-<%= c.state %>"><%= c.state_text %></span>
+          </td>
+
+          <%# Date issued %>
+          <td class="text-right">
+            <%= format_date c.created_at %>
+            <%= link_to "", stripe_card_path(c), class: "stretched-link", data: stripe_card_popover_data(c) if linkable %>
+          </td>
+        </tr>
+
+      <% end %>
+      </tbody>
+    </table>
+  </article>
+<% end %>

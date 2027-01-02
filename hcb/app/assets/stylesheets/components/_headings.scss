@@ -1,0 +1,52 @@
+.breadcrumb {
+  text-transform: uppercase;
+  text-decoration: none;
+
+  &:after {
+    content: ' »';
+  }
+  + h1,
+  + h2 {
+    margin-top: 0;
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .btn {
+    margin-left: auto;
+
+    ~ .btn,
+    ~ .pop {
+      margin-left: unset;
+    }
+  }
+}
+
+h2.heading,
+h3.heading {
+  .btn {
+    @extend .btn-small;
+  }
+}
+
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, currentColor);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  margin-top: 0.5rem;
+  opacity: 0.8;
+}
+
+// Labels a section of a page, e.g. "Receipts" or "Comments" on a transaction
+.section-title {
+  margin: 2rem 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}

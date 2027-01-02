@@ -1,0 +1,69 @@
+<%# locals: (record:, class_name: "mt1") %>
+
+<% admin_tool("#{class_name} p-3 ph-no-capture") do %>
+  <details>
+    <summary>
+      Inspect "<%= record.class.name.underscore %>" record
+    </summary>
+
+    <% unless record.nil? %>
+
+      <%== ap admin_inspectable_attributes(record) %>
+
+      <div class="border-left ml1">
+
+        <!-- JSON -->
+        <details class="ml2">
+          <summary>
+            View JSON
+          </summary>
+          <div class="overflow-x-auto">
+            <pre class="w-max">
+              <%= json admin_inspectable_attributes(record) %>
+            </pre>
+          </div>
+        </details>
+
+        <!-- TABLE -->
+        <details class="ml2 mt2">
+          <summary>
+            View Table
+          </summary>
+
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <% admin_inspectable_fields(record).each_key do |name| %>
+                    <th><%= name %></th>
+                  <% end %>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <% admin_inspectable_fields(record).each_value do |value| %>
+                    <td>
+                      <% unless value.nil? %>
+                        <%= value %>
+                      <% else %>
+                        <em>nil</em>
+                      <% end %>
+                    </td>
+                  <% end %>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </details>
+      </div>
+
+    <% else %>
+
+      <p>
+        <code>nil</code> (does not exist)
+      </p>
+
+    <% end %>
+  </details>
+<% end %>

@@ -1,0 +1,7 @@
+<% title "Edit note" %>
+<% page_sm %>
+<%= render "events/nav" if @event %>
+
+<h1>Edit note</h1>
+
+<%= render "comments/form", comment: @comment, commentable: @commentable %>

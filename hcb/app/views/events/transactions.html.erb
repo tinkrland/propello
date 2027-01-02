@@ -1,0 +1,69 @@
+<% if allowed_to?(:subscribe_to_updates?, @event) %>
+  <%= turbo_stream_from @event, :transactions %>
+  <%= turbo_stream_from @event, :tags %>
+  <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+
+<% if @event&.is_public %>
+  <% auto_discover_feed(@event) %>
+  <% @skip_layout_og_tags = true # replaced by the organization-specific meta below %>
+  <% content_for :head do %>
+    <%# Slack's link expander crops previews into a square thumbnail, so give it the square image %>
+    <% img = "https://hcb-og.hackclub.com/api/#{request.user_agent.to_s.include?("Slackbot-LinkExpanding") ? "square-embed" : "embeds"}/#{@event.slug}" %>
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:image" content="<%= img %>">
+    <meta name="twitter:image" content="<%= img %>">
+    <meta property="og:site_name" content="HCB">
+    <meta property="og:url" content="<%= event_url(@event) %>">
+    <meta property="og:title" content="<%= @event.name %>">
+    <meta name="twitter:title" content="<%= @event.name %>">
+    <% description = "#{@event.name}'s finances have been made public on HCB so you can see how their money is spent." %>
+    <meta property="og:description" content="<%= description %>">
+    <meta name="twitter:description" content="<%= description %>">
+    <meta name="description" content="<%= description %>">
+  <% end %>
+<% end %>
+
+<% title "Transactions for #{@event.name}" %>
+
+<%= render "events/nav", selected: :transactions %>
+
+<%= render "events/heading", event: @event, event_follow: @event_follow do %>
+  <span class="flex-grow">Transactions</span>
+<% end %>
+
+<%= turbo_frame_tag "event_stats", src: event_stats_path(@event), class: "block mt-4" do %>
+  <div class="statset mb-2">
+    <div class="stat">
+      <span class="stat__label">Account balance</span>
+      <span class="stat__value stat__value--no-space">
+        —
+      </span>
+    </div>
+
+    <% if allowed_to?(:view_income_and_expenses?, @event) %>
+      <div class="stat stat--small">
+        <span class="stat__label">Total revenue</span>
+        <span class="stat__value stat__value--no-space">
+          —
+        </span>
+      </div>
+
+      <div class="stat stat--small">
+        <span class="stat__label">Total expenses</span>
+        <span class="stat__value stat__value--no-space">
+          —
+        </span>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "events/public_message", event: @event %>
+<main data-controller="transactions" class="mt-2">
+  <%= render "ledgers/pinned_items", event: @event %>
+  <%= turbo_frame_tag [dom_id(@event), :ledger], src: event_transactions_list_path(@event, request.query_parameters) do %>
+    <%= render "application/loading_container", klass: "mt-8" %>
+  <% end %>
+</main>

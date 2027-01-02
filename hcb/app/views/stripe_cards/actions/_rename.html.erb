@@ -1,0 +1,15 @@
+<%# locals: (stripe_card:) %>
+
+<% if stripe_card.stripe_status == "active" && allowed_to?(:update?, stripe_card) %>
+  <%= link_to edit_stripe_card_path(stripe_card),
+              class: "btn btn--list-item",
+              data: { modal: "name_card" } do %>
+    <%= inline_icon "edit" %>
+    Rename
+  <% end %>
+
+  <%# Modal for naming card %>
+  <%= modal "Name your card", id: "name_card" do %>
+    <%= render "stripe_cards/name_form", stripe_card: StripeCard.new %>
+  <% end %>
+<% end %>

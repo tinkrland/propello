@@ -1,0 +1,71 @@
+<%# locals: (canonical_transactions: [], canonical_pending_transactions: [], t_transaction: nil, popovers: false) %>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>TYPE</th>
+      <th>DATE</th>
+      <th>MEMO</th>
+      <th class="text-right">AMOUNT</th>
+      <th>CATEGORY</th>
+      <th><%# view link %></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% canonical_transactions.to_a.concat(canonical_pending_transactions.to_a).each do |transaction| %>
+      <tr>
+        <td>
+          <%= transaction.id %>
+        </td>
+        <td>
+          <% if transaction.is_a?(CanonicalPendingTransaction) %>
+            PENDING
+            <% if transaction.declined? %>
+              (declined)
+            <% elsif transaction.settled? %>
+              (settled)
+            <% end %>
+          <% else %>
+            SETTLED
+          <% end %>
+        </td>
+        <td>
+          <%= transaction.date %>
+        </td>
+        <td>
+          <%= transaction.memo %>
+        </td>
+        <td class="text-right">
+          <%= transaction.amount %>
+        </td>
+        <td>
+          <%= render(
+                partial: "hcb_codes/transaction_category_form",
+                locals: { model: transaction }
+              ) %>
+        </td>
+        <td>
+          <% popover_data = popovers ? admin_popover_data_for(transaction) : {} %>
+          <% if transaction.is_a?(CanonicalPendingTransaction) %>
+            <%= link_to("view", canonical_pending_transaction_path(transaction), data: popover_data) %>
+          <% else %>
+            <%= link_to("view", canonical_transaction_path(transaction), data: popover_data) %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+
+    <% if t_transaction %>
+      <tr>
+        <td></td>
+        <td>OLD</td>
+        <td><%= t_transaction.date %></td>
+        <td><%= t_transaction.memo %></td>
+        <td class="text-right"><%= render_money_amount(t_transaction.amount) %></td>
+        <td></td>
+        <td></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

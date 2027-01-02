@@ -1,0 +1,117 @@
+$black: #1f2d3d;
+$slate: #3c4858;
+$muted: #8492a6;
+// Text color for `.muted` on light backgrounds; $muted is under 4.5:1 there.
+$muted-text: #5f6d82;
+$smoke-dark: #c0ccda;
+$smoke: #e0e6ed;
+$snow-dark: #eff2f7;
+$snow: #f9fafc;
+$white: #fff;
+
+$red: #ec3750;
+$orange: #ff8c37;
+$yellow: #f1c40f;
+$green: #33d6a6;
+$green-dark: #1f8164;
+$cyan: #5bc0de;
+$blue: #338eda;
+$purple: #a633d6;
+
+$dark: #17171d;
+$darker: #121217;
+$darkless: #252429;
+
+// Shared by modals, the popover, menus and alerts, so they read as one family
+$backdrop: rgba(0, 0, 0, 0.3);
+$backdrop-dark: rgba(0, 0, 0, 0.5); // or it barely shows on a dark page
+// Behind a sheet, which covers the bottom of the page edge to edge, so the page
+// has to dim further for the sheet to read as sitting above it.
+$sheet-backdrop: rgba(0, 0, 0, 0.5);
+$sheet-backdrop-dark: rgba(0, 0, 0, 0.7);
+$sheet-radius: var(--radius-2xl) var(--radius-2xl) 0 0; // what slides up on phones
+
+$palette: (
+  primary: $red,
+  accent: $cyan,
+  info: $blue,
+  success: $green,
+  'success-dark': $green-dark,
+  error: desaturate(darken($red, 25%), 15%),
+  'error-light': desaturate(lighten($red, 10%), 20%),
+  selection: $snow-dark,
+  divider: $smoke-dark,
+  ai: $purple,
+  warning: $orange,
+  pending: $yellow,
+  purple: $purple,
+  black: $black,
+  darker: $darker,
+  slate: $slate,
+  muted: $muted,
+  smoke: $smoke,
+  snow: $snow,
+  white: $white,
+  dark: $dark,
+);
+
+@mixin gradient($color) {
+  background-color: map-get($palette, $color);
+  background-image: linear-gradient(
+    to bottom,
+    lighten(saturate(map-get($palette, $color), 5%), 5%),
+    map-get($palette, $color)
+  );
+}
+
+:root {
+  --table-border: rgba(0, 0, 0, 0.0625);
+  --shadow-border: inset 0 0 0 0.5px rgba(0, 0, 0, 0.125);
+  --shadow-border-xs: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --shadow-xs: 0 2px 2px rgba(0, 0, 0, 0.02);
+  --shadow-border-xs: var(--shadow-border), var(--shadow-sm);
+  --shadow-sm: 0 2px 2px rgba(0, 0, 0, 0.04);
+  --shadow-border-sm: var(--shadow-border), var(--shadow-sm);
+  --shadow-md:
+    0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 8px -8px rgba(0, 0, 0, 0.04);
+  --shadow-border-md: var(--shadow-border), var(--shadow-md);
+  --shadow-lg:
+    0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+  --shadow-border-lg: var(--shadow-border), var(--shadow-lg);
+  --shadow-tooltip:
+    var(--shadow-border), 0 1px 1px rgba(0, 0, 0, 0.02),
+    0 4px 8px rgba(0, 0, 0, 0.04);
+  --shadow-menu:
+    var(--shadow-border), 0 1px 1px rgba(0, 0, 0, 0.02),
+    0 4px 8px -4px rgba(0, 0, 0, 0.04), 0 16px 24px -8px rgba(0, 0, 0, 0.06);
+  --shadow-modal:
+    var(--shadow-border), 0 1px 1px rgba(0, 0, 0, 0.02),
+    0 8px 16px -4px rgba(0, 0, 0, 0.04), 0 24px 32px -8px rgba(0, 0, 0, 0.06);
+  --shadow-fullscreen:
+    var(--shadow-border), 0 1px 1px rgba(0, 0, 0, 0.02),
+    0 8px 16px -4px rgba(0, 0, 0, 0.04), 0 24px 32px -8px rgba(0, 0, 0, 0.06);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 18px;
+
+  // One focus ring everywhere: a solid info-blue outline. Use the
+  // `focus-ring` mixin instead of restating it.
+  --focus-ring-color: #{$blue};
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+// Draws the focus ring. Pass `inset` for text fields (the ring replaces their
+// border) and for rows, filter bar items and menu items that run to the edge
+// of a container that would clip a ring drawn outside them.
+@mixin focus-ring($placement: outside) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  @if $placement == inset {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  } @else {
+    outline-offset: var(--focus-ring-offset);
+  }
+}

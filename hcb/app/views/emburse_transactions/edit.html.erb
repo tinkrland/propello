@@ -1,0 +1,60 @@
+<% page_md %>
+
+<h1>Editing Emburse Transaction</h1>
+
+<%= form_with(model: @emburse_transaction, local: true) do |form| %>
+  <%= form_errors @emburse_transaction, "account" %>
+
+  <div class="mb2">
+    View on emburse: <%= link_to @emburse_transaction.emburse_id, @emburse_transaction.emburse_path, target: "_blank" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :event_id %>
+    <%= combobox_tag form.field_name(:event_id), event_search_admin_index_path, selected: @emburse_transaction.event, placeholder: "Select one…" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :amount, "Transaction amount (USD)" %>
+    <div class="input input-group">
+      <span class="bold muted shrink-0 select-none">$</span>
+      <%= form.number_field :amount, value: @amount, step: 0.01 %>
+    </div>
+  </div>
+
+  <div class="actions">
+    <%= form.submit %>
+  </div>
+
+  <% if @emburse_transaction.amount > 0 %>
+    <% admin_tool("mt3") do %>
+      <h2>Recent card transfer requests</h2>
+      <p>Use this list to cross-reference recent card load requests to any positive Emburse transaction above.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Event</th>
+            <th>Creator</th>
+            <th>Load amount</th>
+            <th class="text-right">Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @emburse_transfers.each do |emburse_transfer| %>
+            <tr>
+              <td><%= "##{emburse_transfer.id}" %></td>
+              <td><%= link_to emburse_transfer.event.name, emburse_transfer.event %></td>
+              <td><%= user_mention emburse_transfer.creator %></td>
+              <td><%= render_money emburse_transfer.load_amount %></td>
+              <td class="text-right"><%= emburse_transfer.status %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+    <% end %>
+  <% end %>
+<% end %>

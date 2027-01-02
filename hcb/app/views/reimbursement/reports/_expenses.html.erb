@@ -1,0 +1,3 @@
+<% report.expenses_for_display.each do |expense| %>
+  <%= render "reimbursement/expenses/expense", expense:, new: @editing == expense.id %>
+<% end %>

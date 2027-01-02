@@ -1,0 +1,82 @@
+<%# locals: (title_suffix: "HCB", admin: false, force_light: false, bare: false) %>
+<%# bare: the page brings its own styles (e.g. Wrapped), so leave out HCB's stylesheet and theming %>
+
+<% head_title = content_for?(:head_title) ? yield(:head_title) : (yield(:title) if content_for?(:title)) %>
+<title><%= "#{head_title} – " if head_title.present? %><%= title_suffix %></title>
+<%= csrf_meta_tags %>
+<%# csp_meta_tag reads Rails' CSP config, which is unset since secure_headers owns ours, so it renders nothing %>
+<%= tag.meta name: "csp-nonce", content: content_security_policy_script_nonce %>
+<% if content_for?(:theme_color) %>
+  <%= yield :theme_color %>
+<% else %>
+  <meta name="theme-color" content="<%= @is_dark && !force_light ? "#17171d" : "#f9fafc" %>">
+<% end %>
+<meta name="apple-itunes-app" content="app-id=6465424810">
+<%# Lets scripts gate fixes that ship with the admin redesign (see mentions.js). %>
+<%= tag.meta name: "admin-redesign", content: "true" if Admin::SidebarLayout.enabled_for?(current_user) %>
+
+<%# Marketing pages force light, so skip the system-theme script that would flip them to dark. %>
+<%= javascript_include_tag "dark", 'data-turbo-track': "reload" unless force_light || bare %>
+<%= javascript_include_tag "application", 'data-turbo-track': "reload", defer: true %>
+<%= javascript_include_tag "bundle", 'data-turbo-track': "reload", defer: true %>
+
+<% unless Rails.env.production? %>
+  <meta name="turbo-prefetch" content="false">
+<% end %>
+
+<% unless admin || bare %>
+  <%= stylesheet_link_tag "application", media: "all", 'data-turbo-track': "reload" %>
+  <% if Rails.env.production? %>
+    <script nonce="<%= content_security_policy_script_nonce %>">
+      console.log(`%c                   -*%@@%*-
+                  .=#@@@@@@@@@@#=.
+              .=%@@@@@*-..-*@@@@@%=.
+            -#@@@@@+:        :+@@@@@#-
+          :*@@@@@*:              :*@@@@@*:
+        =%@@@@#-                    -#@@@@%=.
+      *@@@@@+.                        .+@@@@@*
+      *@@*-   *@@*      *@@*      *@@*   :*@@*
+              @@@@      @@@@      @@@@
+              @@@@      @@@@      @@@@
+              @@@@      @@@@      @@@@
+              @@@@      @@@@      @@@@
+              @@@@      @@@@      @@@@
+              @@@@      @@@@      @@@@
+              @@@@      @@@@      @@@@
+              *@@*      *@@*      *@@*
+
+        *@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*
+        *@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*
+
+              Come hack on HCB with us!
+            <%= Rails.configuration.constants.github_url %> <%# erb_lint:disable ErbSafety %>
+      `, 'color: #ec3750; font-weight: bold; font-size: 10px;')
+    </script>
+    <script defer data-domain="hcb.hackclub.com" src="https://plausible.io/js/script.pageview-props.tagged-events.js"></script>
+  <% end %>
+
+  <%# Web component used for TOTP / donation QR codes %>
+  <%# Deferred, so the loader can't find its own <script> tag to resolve its chunks from %>
+  <script nonce="<%= content_security_policy_script_nonce %>">window.QrCode = { resourcesUrl: "https://unpkg.com/@bitjson/qr-code@1.0.2/dist/qr-code/" }</script>
+  <script defer src="https://unpkg.com/@bitjson/qr-code@1.0.2/dist/qr-code.js"></script>
+<% end %>
+
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#ec3750">
+<meta name="msapplication-TileColor" content="#ec3750">
+
+<% if content_for?(:favicon) %>
+  <%= yield :favicon %>
+<% elsif user_birthday? %>
+  <link rel="icon" type="image/png" href="/favicon-party.gif">
+<% else %>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-<%= Rails.env %>-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-<%= Rails.env %>-16x16.png">
+<% end %>
+
+<%= render "application/posthog" %>
+<%= render "application/seo_meta_tags" unless @skip_layout_og_tags %>
+<%= yield(:head) if content_for?(:head) %>

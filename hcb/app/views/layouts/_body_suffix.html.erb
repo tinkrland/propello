@@ -1,0 +1,6 @@
+<%# locals: () %>
+
+<% if flash[:confetti] %>
+  <%# turbo-temporary so a cached restore (Back) doesn't fire it again %>
+  <div data-controller="confetti" data-confetti-auto-value="true" data-confetti-emojis-value="<%= flash[:confetti_emojis] %>" data-turbo-temporary></div>
+<% end %>

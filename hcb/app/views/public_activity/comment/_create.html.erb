@@ -1,0 +1,18 @@
+<%# locals: (activity:, p:, current_user: nil, **) %>
+
+<% current_user ||= p[:current_user] %>
+
+<% commentable = activity.trackable&.commentable %>
+<% commentable = commentable.ledger_item if commentable.is_a?(HcbCode) && commentable.ledger_item.present? %>
+
+<% if commentable.present? %>
+  <% if Authz.for(current_user).allowed_to?(:show?, activity.trackable) %>
+    <%= render layout: "/public_activity/common", locals: { activity:, current_user:, url: polymorphic_path(commentable, anchor: "comment-#{activity.trackable.hashid}") } do %>
+      <%= activity.trackable.action_text %> on <%= link_to commentable.try(:name) || commentable.try(:memo) || "an item", commentable %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render layout: "/public_activity/common", locals: { activity:, current_user: } do %>
+    created a comment
+  <% end %>
+<% end %>

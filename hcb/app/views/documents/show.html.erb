@@ -1,0 +1,54 @@
+<% title @document.name %>
+<% page_sm %>
+
+<%= render "events/nav" if !@event.nil? %>
+
+<% if @document.archived? %>
+  <div class="banner banner--archived mt3">
+    <span class="bold block mb1">This document was archived by <%= user_mention @document.archived_by %> on <%= format_date @document.archived_at %>.</span>
+    <span class="block">It will display under the Archived section<span class="xs-hide"> on the Documents page</span>.</span>
+    <span>You can <%= link_to "unarchive it", document_toggle_path(@document), data: { turbo_method: :post } %>.</span>
+  </div>
+<% end %>
+
+<h1 class="heading pb2">
+  <%= @document.name %>
+  <% if (@document.user == current_user) || allowed_to?(:view_actions?, @document) %>
+    <div class="flex items-center mt2" style="gap: 6px">
+      <%= render "documents/actions", document: @document %>
+    </div>
+  <% end %>
+</h1>
+
+<div class="card flex items-center justify-center mb2 mt2" style="width: fit-content">
+  <%= render "documents/preview", document: @document %>
+</div>
+
+<section class="details mb3 pt2">
+
+  <p>
+    <strong>Added by</strong> <span><%= user_mention @document.user %></span>
+  </p>
+
+  <p>
+    <strong>Category</strong> <%= @document.category.humanize %>
+  </p>
+
+</section>
+
+<% if @downloads.any? %>
+  <% admin_tool do %>
+    <%= turbo_frame_tag :downloads do %>
+        <h2 class="my0">Download history</h2>
+        <ul class="list list--unlinked">
+          <% @downloads.each do |download| %>
+            <li>
+              <%= user_mention download.user %>
+              <%= content_tag :span, download.created_at %>
+            </li>
+          <% end %>
+          <%= paginate @downloads %>
+        </ul>
+    <% end %>
+  <% end %>
+<% end %>

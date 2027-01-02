@@ -1,0 +1,155 @@
+<% title "Transfer to #{@disbursement.event.name}" %>
+<% page_sm %>
+<%= render "events/nav" %>
+
+<% admin_tool("mt3") do %>
+  <%= link_to "All disbursements", disbursements_admin_index_path, class: "breadcrumb" %>
+<% end %>
+
+<% if @disbursement.local_hcb_code %>
+  <% admin_tool("mt1") do %>
+    <p>
+      <strong>Outgoing HCB Code:</strong>
+      <span>
+        <%= link_to(@disbursement.outgoing_hcb_code, hcb_code_path(@disbursement.outgoing_disbursement.local_hcb_code)) %>
+        <% if @disbursement.outgoing_disbursement.local_hcb_code.ledger_item.present? %>
+          (<%= link_to "Ledger::Item #{@disbursement.outgoing_disbursement.local_hcb_code.ledger_item.hashid}", ledger_item_path(@disbursement.outgoing_disbursement.local_hcb_code.ledger_item) %>)
+          <% end %>
+      </span>
+    </p>
+    <p>
+      <strong>Incoming HCB Code:</strong>
+      <span>
+        <%= link_to(@disbursement.incoming_hcb_code, hcb_code_path(@disbursement.incoming_disbursement.local_hcb_code)) %>
+        <% if @disbursement.incoming_disbursement.local_hcb_code.ledger_item.present? %>
+          (<%= link_to "Ledger::Item #{@disbursement.incoming_disbursement.local_hcb_code.ledger_item.hashid}", ledger_item_path(@disbursement.incoming_disbursement.local_hcb_code.ledger_item) %>)
+        <% end %>
+      </span>
+    </p>
+  <% end %>
+<% end %>
+
+<% admin_tool("mt1") do %>
+  <ul>
+    <li>
+      v2
+
+      <ul>
+        <% @disbursement.canonical_pending_transactions.each do |ct| %>
+          <li>
+            <%= ct.hcb_code %>: <%= link_to ct.amount, "/canonical_pending_transactions/#{ct.id}" %>
+            <% if ct.ledger_item.present? %>
+              (<%= link_to "Ledger::Item", ledger_item_path(ct.ledger_item) %>)
+            <% end %>
+          </li>
+        <% end %>
+
+        <% @disbursement.canonical_transactions.each do |ct| %>
+          <li>
+            <%= ct.hcb_code %>: <%= link_to ct.amount, "/transactions/#{ct.id}" %>
+            <% if ct.ledger_item.present? %>
+              (<%= link_to "Ledger::Item", ledger_item_path(ct.ledger_item) %>)
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </li>
+    <li>
+      v1
+
+      <ul>
+        <% @disbursement.t_transactions.each do |tx| %>
+          <li><%= link_to "#{render_money tx.amount} on #{tx.event.name}", tx %></li>
+        <% end %>
+      </ul>
+    </li>
+  </ul>
+<% end %>
+
+<article class="card max-w-lg mx-auto mt3">
+  <section class="mb2">
+    <h2 class="mt0 mb0 heading">
+      <span class="flex-auto mb1">Transfer to <%= @disbursement.event.name %></span>
+      <span class="badge h4 ml0 mb1 bg-<%= @disbursement.state %>">
+        <%= @disbursement.state_text %>
+      </span>
+    </h2>
+
+    <section class="details">
+      <p>
+        <strong>Source</strong>
+        <%= link_to @disbursement.source_event.name, @disbursement.source_event %>
+      </p>
+
+      <p>
+        <strong>Destination</strong>
+        <%= link_to @disbursement.event.name, @disbursement.event %>
+      </p>
+
+      <p>
+        <strong>Amount</strong>
+        <%= render_money @disbursement.amount %>
+      </p>
+
+      <p>
+        <strong>Name (reason)</strong>
+        <%= @disbursement.name %>
+      </p>
+
+      <p>
+        <strong>Created at</strong>
+        <%= format_datetime @disbursement.created_at %>
+      </p>
+
+      <% if @disbursement.scheduled_on.present? %>
+        <% admin_tool("", "p") do %>
+          <strong>Scheduled for</strong>
+          <%= format_date @disbursement.scheduled_on %>
+        <% end %>
+      <% end %>
+
+      <% if @disbursement.fulfilled? %>
+        <p>
+          <strong>Confirmation letter</strong>
+            <span class="muted">
+              <a href="/disbursements/<%= @disbursement.id %>/confirmation.pdf" target="_blank">
+              <%= allowed_to?(:transfer_confirmation_letter?, @disbursement) ? "View confirmation letter" : "Sign in to view" %>
+              </a>
+            </span>
+        </p>
+      <% end %>
+
+    </section>
+
+    <% if @disbursement.scheduled? %>
+      <% admin_tool("mt2") do %>
+        <%= button_to "Cancel transfer", disbursement_cancel_path(@disbursement), class: "btn bg-error" %>
+      <% end %>
+    <% end %>
+
+    <% if @disbursement.pending? && allowed_to?(:process_transfer?, @disbursement) %>
+      <% admin_tool("mt2 flex flex-wrap items-center gap-2") do %>
+        <%= link_to "Mark fulfilled", disbursement_mark_fulfilled_path(@disbursement), data: { turbo_method: :post, turbo_confirm: "WOAH THERE! This will prevent HCB from auto-fulfilling this disbursement. I hope you know what you're doing!" }, class: "btn bg-success" %>
+        <%= link_to "Reject", disbursement_reject_path(@disbursement), data: { turbo_method: :post }, class: "btn bg-error" %>
+      <% end %>
+    <% end %>
+  </section>
+</article>
+
+<% if @hcb_code %>
+  <h2>Receipts</h2>
+  <%= render "receipts/list_v2", receipts: @hcb_code.receipts %>
+  <% if @hcb_code.ledger_item %>
+    <%= render partial: "receipts/form_v3", locals: {
+          receiptable: @hcb_code.ledger_item,
+          enable_linking: true,
+          upload_method: "transaction_page",
+          include_spacing: true,
+          turbo: false
+        } %>
+  <% end %>
+
+  <h2>Comments</h2>
+  <%= render "comments/list", comments: @disbursement.all_comments, viewing_commentable: @disbursement %>
+  <%= render "comments/form", commentable: @disbursement, submit_text: "Add comment (visible to both organizations)" %>
+<% end %>

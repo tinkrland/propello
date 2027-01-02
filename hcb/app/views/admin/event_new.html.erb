@@ -1,0 +1,66 @@
+<% title "Create an organization" %>
+
+<h1>Create an organization</h1>
+
+<%= form_with(local: true, url: event_create_admin_index_path) do |form| %>
+  <fieldset>
+    <legend>Organization</legend>
+    <p>
+      <%= form.label :name, "Name (required)" %>
+      <br>
+      <%= form.text_field :name, placeholder: "Organization Name", value: params[:name], required: true %>
+    </p>
+
+    <p>
+      <%= form.label :organizer_email, "Organizer's Email Address" %>
+      <br>
+      <%= form.email_field :organizer_email, placeholder: "Email Address", value: params[:organizer_email], required: false %>
+    </p>
+
+    <%= render "organizer_position_invites/admin_signee_check", form: form, default_selected: "true" %>
+
+    <p>
+      <%= form.label :country %>
+      <br>
+      <%= form.collection_select :country, Event.countries_for_select, :first, :last, selected: params[:country] %>
+    </p>
+
+    <div class="field mb2">
+      <%= form.label :plan, "Assign a plan" %>
+      <br>
+      <%= form.select(:plan, Event::Plan.available_plans.map { |p| [p.new.label, p.name] }, selected: params[:plan]) %>
+    </div>
+
+    <div class="field mb2">
+      <%= form.label :tags, "Organization Tags" %>
+      <br>
+      <%= form.select(:tags, EventTag::Tags::ALL.map { |tag| [tag.to_s.titleize, tag] }, selected: params[:tags], multiple: true) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :point_of_contact_id, "Point of contact" %>
+      <%= combobox_tag form.field_name(:point_of_contact_id), user_search_admin_index_path(admins: true),
+                       id: form.field_id(:point_of_contact_id), selected: current_user, required: true %>
+    </div>
+
+    <p>
+      <%= form.check_box :is_public, { checked: true } %>
+      <%= form.label :is_public, "Make public/transparent?" %>
+    </p>
+
+    <p>
+      <%= form.check_box :approved, { checked: true } %>
+      <%= form.label :approved, "Approved?" %>
+    </p>
+
+    <p>
+      <%= form.label :risk_level %>
+      <%= form.collection_select :risk_level, Event.risk_levels.map { |k, _v| [k.humanize.capitalize, k] }, :last, :first, { include_blank: "Select a risk level" }, selected: params[:risk_level] %>
+    </p>
+
+  </fieldset>
+
+  <p>
+    <%= form.submit "Create organization" %>
+  </p>
+<% end %>

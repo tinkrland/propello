@@ -1,0 +1,96 @@
+<% page_sm %>
+<% no_transparency_header %>
+<% @hide_footer = true %>
+
+<%= modal "Update payment details", id: "change_payment_details" do %>
+  <%= turbo_frame_tag :update_recurring_donation_payment_method, src: edit_recurring_donation_path(@recurring_donation.url_hash), loading: "lazy" do %>
+    <p class="center muted mt3 h3">One moment...</p>
+  <% end %>
+<% end %>
+
+<%= modal "Update donation amount", id: "change_amount" do %>
+
+  <%= form_with model: @recurring_donation, url: recurring_donation_path(@recurring_donation.url_hash) do |form| %>
+    <div class="field">
+      <div class="flex items-center justify-center">
+        <div class="input input-group">
+          <span class="bold muted shrink-0 select-none">$</span>
+          <%= form.number_field :amount,
+                                value: (@recurring_donation.amount.nil? ? nil : ("%.2f" % (@recurring_donation.amount.to_f / 100))),
+                                placeholder: @placeholder_amount,
+                                step: 0.01,
+                                min: 1, # Limitations placed by Stripe
+                                max: 999_999.99, # Limitations placed by Stripe
+                                required: true,
+                                data: { controller: "truncate-decimal", action: "truncate-decimal#truncate blur->truncate-decimal#pad" } %>
+        </div>
+        <span class="muted nowrap ml1">/ month</span>
+      </div>
+    </div>
+    <div class="center">
+      <%= form.submit "Update", class: "ml1" %>
+    </div>
+
+    <p class="muted center mb0">You'll be charged the new amount on <%= local_date(@recurring_donation.stripe_current_period_end, "%B %e, %Y") %>.</p>
+  <% end %>
+
+<% end %>
+
+<% admin_tool "mt1" do %>
+  <%= link_to "View subscription on Stripe", @recurring_donation.stripe_dashboard_url, class: "btn bg-accent", target: "_blank" %>
+<% end %>
+
+<div class="card mb3 center mt4">
+  <h3 class="mt0 flex text-left items-start justify-between regular muted border-none">
+    <span><strong class="black"><%= @recurring_donation.name(show_anonymous: true) %>’s</strong> <% "anonymous " if @recurring_donation.anonymous? %>donation of<br>
+    <strong class="black"><%= render_money @recurring_donation.amount %></strong> per month to<br>
+    <strong class="black"><%= link_to_if @recurring_donation.event.is_public?, @recurring_donation.event.name, @recurring_donation.event, target: "_blank" %></strong></span>
+
+    <div class="badge bg-<%= @recurring_donation.status_badge_color %> mt1 h4"><%= @recurring_donation.stripe_status.humanize %></div>
+  </h3>
+
+  <section class="details text-left">
+    <p>
+      <strong>Payment method</strong>
+      <span class="flex items-center ph-mask">
+        <%= inline_icon "card", size: 24, class: "muted mr1" %>
+        ••••<%= @recurring_donation.last4 %>
+        <% unless @recurring_donation.canceled? %>
+          <button class="btn bg-accent ml-auto h5" style="padding: 4px 16px" data-modal="change_payment_details">Change</button>
+        <% end %>
+      </span>
+    </p>
+    <p>
+      <strong>Amount</strong>
+      <span class="flex items-center">
+        <%= render_money @recurring_donation.amount %> per month
+        <% unless @recurring_donation.canceled? %>
+          <button class="btn bg-accent ml-auto h5" style="padding: 4px 16px" data-modal="change_amount">Change</button>
+        <% end %>
+      </span>
+    </p>
+    <p>
+      <strong>Started on</strong>
+      <%= local_date(@recurring_donation.created_at, "%B %e, %Y") %>
+    </p>
+    <% unless @recurring_donation.canceled? %>
+      <p>
+        <strong>Next donation on</strong>
+        <%= local_date(@recurring_donation.stripe_current_period_end, "%B %e, %Y") %>
+      </p>
+    <% else %>
+      <p>
+        <strong>Canceled on</strong>
+        <%= local_date(@recurring_donation.canceled_at, "%B %e, %Y") %>
+      </p>
+    <% end %>
+  </section>
+
+  <% unless @recurring_donation.canceled? %>
+    <div class="actions text-left">
+      <%= button_to "Cancel donation", cancel_recurring_donation_path(@recurring_donation.url_hash), method: :post, class: "btn bg-error", data: { turbo_confirm: "Are you sure you'd like to stop donating to #{@recurring_donation.event.name}?", turbo_confirm_danger: true } %>
+    </div>
+  <% end %>
+</div>
+
+<p class="muted center">Need help? Contact us at <%= mail_to "hcb@hackclub.com" %>.</p>

@@ -1,0 +1,229 @@
+@import '../variables';
+
+.promo-pvsa {
+  background: repeating-linear-gradient(
+    135deg,
+    #eee 0%,
+    white 40%,
+    #3c3b6e 40%,
+    #3c3b6e 65%,
+    #b22234 65%,
+    #b22234 70%,
+    white 70%,
+    white 75%,
+    #b22234 75%,
+    #b22234 80%,
+    white 80%,
+    white 85%,
+    #b22234 85%,
+    #b22234 90%,
+    white 90%,
+    #eee 100%
+  );
+}
+
+.promo-domains {
+  background-color: #f5f5f5;
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(245, 246, 252, 0.25),
+      rgba(248, 248, 248, 0.05)
+    ),
+    url('https://cdn.hackclub.com/019c256a-e916-712f-8787-85256f65ceb4/image.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.promo-stickerninja {
+  background-color: #f5f5f5;
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(245, 246, 252, 0.25),
+      rgba(248, 248, 248, 0.05)
+    ),
+    url('https://cdn.hackclub.com/019c256a-afcb-7678-b8a7-ba46ca784293/image.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.promo-stickers {
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 20, 0.3), rgba(248, 248, 248, 0.05)),
+    url('https://cdn.hackclub.com/019c256a-af2c-73c7-a68a-814458a0763e/image.png');
+  background-size: cover;
+  background-position: 0% 30%;
+
+  .sticker {
+    transform: rotate(20deg);
+    transition-duration: 0.125s;
+
+    &.wide {
+      transform: rotate(-15deg);
+    }
+
+    &:hover {
+      transition: 0.2s ease-in-out;
+      transform: scale(1.3);
+    }
+  }
+}
+
+.promo-1password {
+  background-color: $blue;
+  background-image: url('https://cdn.hackclub.com/019c256a-ae83-703f-8bd7-a0538f2f732b/yeah.svg');
+  background-position-x: right;
+  background-size: 60%;
+  background-repeat: no-repeat;
+}
+
+.promo-hackathons-page {
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 20, 0.3), rgba(248, 248, 248, 0.05)),
+    url('https://cdn.hackclub.com/019c2580-884f-7d7e-b1eb-2ef2b4ddf617/8c401650b4f472f22eb9048d6b75b351ef562957_image.png');
+  background-size: cover;
+  background-position: 0% 55%;
+}
+
+.promo-event-helper {
+  background-color: rgb(238, 188, 36);
+  color: black;
+}
+
+.promo-sendy {
+  background-color: #8492a6;
+  background-image: url('https://cdn.hackclub.com/019c256a-b3e7-7533-bd0e-9e61f6b0b2c1/yeah.svg');
+  background-repeat: repeat;
+  background-size: 500px auto;
+}
+
+.promo-wallets {
+  background-color: #bfe595;
+  background-image: url('https://cdn.hackclub.com/019c256a-b35b-7795-a529-3e801ac42812/amaziograph_c0634a90-37b4-42a9-9986-9d1495a3f33d_1__traced___1_.svg');
+  background-repeat: repeat;
+  background-size: 500px auto;
+}
+
+.promo-onboard {
+  .card__banner--top {
+    background-image: url('https://cdn.hackclub.com/019c256a-c4ce-7bb5-ab0e-00397b0260b8/image.png');
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+.promo-jukebox {
+  .card__banner--top {
+    background-image: url('https://cdn.hackclub.com/019c3143-6240-7b35-b754-4a6acff647e5/jukebox.jpg');
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+.promo-robotics-raffle {
+  background-color: #0066b3;
+
+  .card__banner--top {
+    background-color: #0066b3;
+  }
+}
+
+.promo-pins-keychains {
+  .card__banner--top {
+    background-image: url('https://cdn.hackclub.com/019c3140-a1cd-734a-b849-af6d2f2422b1/keychain.jpg');
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+.promo-premium-domains {
+  .card__banner--top {
+    background-image: url('https://cdn.hackclub.com/019c3142-0e6f-748f-94c0-59908893d7a8/domains.png');
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+@property --scroll-progress {
+  syntax: '<percentage>';
+  initial-value: 0%;
+  inherits: false;
+}
+
+.promo-premium-header {
+  background: linear-gradient(-60deg, #ec3750, #ff8c37, #ec3750);
+  background-size: 200%;
+  animation: premium-scroll-gradient linear;
+  animation-timeline: scroll(root);
+  background-position: 0% center;
+
+  .badge {
+    background-color: rgba(100, 111, 126, 0.7) !important;
+    color: map-get($palette, smoke) !important;
+  }
+}
+
+@keyframes premium-scroll-gradient {
+  0% {
+    background-position: 0% center;
+  }
+
+  100% {
+    background-position: 200% center;
+  }
+}
+
+html[data-dark='true'] {
+  .promo-pvsa {
+    background: repeating-linear-gradient(
+      135deg,
+      #8492a6 0%,
+      #8492a6 40%,
+      #3c3b6e 40%,
+      #3c3b6e 65%,
+      #b22234 65%,
+      #b22234 70%,
+      #8492a6 70%,
+      #8492a6 75%,
+      #b22234 75%,
+      #b22234 80%,
+      #8492a6 80%,
+      #8492a6 85%,
+      #b22234 85%,
+      #b22234 90%,
+      #8492a6 90%,
+      #8492a6 100%
+    );
+  }
+
+  .promo-domains {
+    background-color: #363a44;
+    color: white;
+  }
+
+  .promo-stickerninja {
+    background-color: #363a44;
+    color: white;
+  }
+
+  .promo-stickers {
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+
+  .promo-1password {
+    background-color: $black;
+  }
+
+  .promo-event-helper {
+    background-color: rgba(39, 110, 87, 0.732);
+  }
+
+  .promo-sendy {
+    background-color: #343a44;
+  }
+
+  .promo-wallets {
+    background-color: #768c5d;
+  }
+}

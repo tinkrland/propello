@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+require "csv"
+
+class CanonicalTransactionsController < ApplicationController
+  include TurboStreamFlash
+  def show
+    @canonical_transaction = CanonicalTransaction.find(params[:id])
+
+    authorize! @canonical_transaction
+
+    redirect_to transaction_path(params[:id])
+  end
+
+  def set_category
+    @canonical_transaction = CanonicalTransaction.find(params[:id])
+
+    authorize! @canonical_transaction
+
+    slug = params.dig(:canonical_transaction, :category_slug)
+
+    Repayment::Chain.set_category!(@canonical_transaction, slug:)
+
+    message = "Transaction category updated."
+
+    respond_to do |format|
+      format.turbo_stream do
+        flash.now[:success] = message
+        update_flash_via_turbo_stream(use_admin_layout: params[:context] == "admin")
+      end
+      format.html do
+        redirect_to(
+          canonical_transaction_path(@canonical_transaction),
+          flash: { success: message }
+        )
+      end
+    end
+  end
+
+  def waive_fee
+    authorize! CanonicalTransaction
+
+    ct = CanonicalTransaction.find(params[:id])
+
+    fee = ct.fee
+    fee.amount_cents_as_decimal = 0
+    fee.reason = :revenue_waived
+    fee.save!
+
+    redirect_to transaction_path(params[:id])
+  end
+
+  def unwaive_fee
+    authorize! CanonicalTransaction
+
+    ct = CanonicalTransaction.find(params[:id])
+
+    raise ArgumentError unless ct.amount_cents > 0
+
+    fee = ct.fee
+    fee.amount_cents_as_decimal = BigDecimal(ct.amount_cents.to_s) * BigDecimal(ct.event.revenue_fee.to_s)
+
+    fee.reason = :revenue
+    fee.save!
+
+    redirect_to transaction_path(params[:id])
+  end
+
+end

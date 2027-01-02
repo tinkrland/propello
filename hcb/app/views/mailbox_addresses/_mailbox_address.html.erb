@@ -1,0 +1,25 @@
+<div class="flex items-center gap-2 ph-no-capture" data-controller="clipboard" data-clipboard-text-value="<%= mailbox_address.address %>">
+  <input type="text" value="<%= mailbox_address.address %>" readonly style="cursor: text;" class="fit font-mono select-all">
+
+  <%= pop_icon_to "view-reload",
+      mailbox_addresses_path,
+      class: "tooltipped tooltipped--n",
+      "aria-label": "Regenerate address",
+      data: { turbo: true, "turbo-method" => "post" } %>
+
+  <% if mailbox_address.previewed? %>
+    <%= pop_icon_to "thumbsup",
+        activate_mailbox_address_path(mailbox_address),
+        class: "success tooltipped tooltipped--n",
+        "aria-label": "Activate this address",
+        data: { turbo: true, "turbo-method" => "post" } %>
+  <% elsif mailbox_address.activated? %>
+    <button
+      type="button"
+      class="pointer pop tooltipped tooltipped--n"
+      aria-label="Copy address"
+      data-action="clipboard#copy:prevent">
+      <%= inline_icon "copy", size: 28 %>
+    </button>
+  <% end %>
+</div>

@@ -1,0 +1,21 @@
+<p>
+We got your <%= "receipt".pluralize(@receipts_count) %>, thanks!
+<% unless @receipts_count == @paired_ledger_items.size %>
+You can find <%= @receipts_count == 1 ? "it" : "them" %> in your <%= link_to("Receipt Bin", my_inbox_url) %>.
+<% end %>
+</p>
+
+<% if @paired_ledger_items.any? %>
+  <p>We also automatically matched <%= @receipts_count == 1 ? "it" : "#{@paired_ledger_items.size} #{"receipt".pluralize(@paired_ledger_items.size)}" %> to the following <%= "transaction".pluralize(@paired_ledger_items.size) %>:</p>
+
+  <ul>
+    <% @paired_ledger_items.each do |ledger_item| %>
+      <li><%= link_to ledger_item.memo, ledger_item_url(ledger_item) %> from <%= time_ago_in_words ledger_item.datetime %> ago - <%= link_to "click to reverse this pairing", ledger_item_url(ledger_item, reverse: ledger_item.receipts.last.id) %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p>
+  From,<br>
+  The HCB Team
+</p>

@@ -1,0 +1,328 @@
+@import 'variables';
+
+.pointer {
+  cursor: pointer;
+}
+
+.wait {
+  cursor: wait;
+}
+
+.help {
+  cursor: help;
+}
+
+.shrink-none {
+  flex-shrink: 0;
+}
+
+.link-reset {
+  color: inherit;
+  text-decoration: none;
+}
+
+// Every focusable thing gets the same ring when focused from the keyboard.
+// Components only change where it sits (see the `focus-ring` mixin), never
+// its colour or weight, and never remove it without drawing it elsewhere.
+:focus-visible {
+  @include focus-ring;
+}
+
+// The ring's colour, width and offset at rest (invisible, as there's no outline
+// style), so components with `transition: all` don't animate the ring in from
+// black and 0px when focus arrives. Zero specificity: any component rule wins.
+:where(*) {
+  outline-color: var(--focus-ring-color);
+  outline-width: var(--focus-ring-width);
+  outline-offset: var(--focus-ring-offset);
+}
+
+// "Skip to content": the first thing Tab reaches on pages with a sidebar.
+// Off-screen until focused, then it drops in at the top left, over the
+// sidebar, so keyboard users can jump straight past the navigation.
+.skip-to-main {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10000;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  text-decoration: none;
+  color: $black;
+  background-color: $white;
+  box-shadow: var(--shadow-menu);
+  transform: translateY(calc(-100% - 1rem));
+
+  &:focus {
+    transform: none;
+    color: $black;
+  }
+
+  html[data-dark='true'] & {
+    color: $smoke;
+    background-color: $darkless;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+// Where the skip link lands. It takes focus so the next Tab continues from the
+// page content, but it's not a control, so it doesn't draw the ring.
+.skip-target:focus {
+  outline: none;
+}
+
+.medium {
+  font-weight: 500;
+}
+
+.border,
+.border-top,
+.border-right,
+.border-bottom,
+.border-left,
+.border-color {
+  border-color: map-get($palette, divider);
+}
+
+.px0 {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.py0 {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.mx0 {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.my0 {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 32em) {
+  .md-px0 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .md-py0 {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .md-mx0 {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .md-my0 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .md-ml-auto {
+    margin-left: auto;
+  }
+
+  .md-mr-auto {
+    margin-right: auto;
+  }
+}
+
+.shade-yellow {
+  background-color: rgba($yellow, 0.125);
+}
+
+.transaction--positive > td > span > span > span.success-dark.medium {
+  font-weight: 400;
+}
+
+$shades: (
+  red: rgba($red, 0.125),
+  orange: rgba($orange, 0.125),
+  yellow: rgba($yellow, 0.125),
+  green: rgba($green, 0.125),
+  cyan: rgba($cyan, 0.125),
+  neutral: rgba($muted, 0.125),
+);
+
+@each $name, $value in $shades {
+  .shade-#{'' + $name} {
+    background-color: $value;
+  }
+}
+
+// Row highlights from the old admin.scss, kept working while admin tables are
+// moved onto the shades above. Delete once nothing uses them.
+.admin-bg-pending {
+  @extend .shade-yellow;
+}
+.admin-bg-transit {
+  @extend .shade-cyan;
+}
+.admin-bg-orange {
+  @extend .shade-orange;
+}
+.admin-bg-red,
+.admin-bg-warning {
+  @extend .shade-red;
+}
+
+.transaction--positive {
+  @extend .shade-green;
+}
+.transaction--negative {
+  @extend .shade-red;
+}
+.transaction--zero {
+  @extend .shade-neutral;
+}
+
+:root {
+  --muted-text: #{$muted-text};
+  --muted-text-hover: #{darken($muted-text, 10%)};
+}
+
+@each $name, $value in $palette {
+  .#{'' + $name} {
+    color: if($name == muted, var(--muted-text), $value);
+  }
+  a.#{'' + $name}:hover,
+  a.#{'' + $name}:focus-visible {
+    color: if($name == muted, var(--muted-text-hover), darken($value, 10%));
+  }
+
+  .bg-#{'' + $name} {
+    background-color: $value;
+
+    &-important {
+      background-color: $value !important;
+    }
+  }
+
+  .border-#{'' + $name} {
+    border-color: $value;
+
+    &-important {
+      border-color: $value !important;
+    }
+  }
+}
+
+.bg-transparent {
+  background-color: transparent !important;
+}
+
+.secondary {
+  color: map-get($palette, slate);
+}
+
+.b--warning {
+  border-color: map-get($palette, warning);
+}
+
+.b--info {
+  border-color: map-get($palette, info);
+}
+
+.b--muted {
+  border-color: lighten(map-get($palette, muted), 20%);
+}
+
+.b--success {
+  border-color: map-get($palette, success);
+}
+
+.b--primary {
+  border-color: map-get($palette, primary);
+}
+
+.b--ai {
+  border-color: map-get($palette, ai);
+}
+
+.w-50 {
+  width: 50%;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.h-100 {
+  height: 100%;
+}
+
+@media screen and (min-width: 32em) {
+  .md-w-50 {
+    width: 50%;
+  }
+
+  .md-center {
+    text-align: center;
+  }
+
+  .md-ml-auto {
+    margin-left: auto;
+  }
+
+  .md-mr-auto {
+    margin-right: auto;
+  }
+}
+
+.break-none {
+  word-break: keep-all;
+}
+
+.column {
+  flex-basis: 0;
+  flex-grow: 1;
+  flex-shrink: 0;
+}
+
+details[open] .flip-when-open {
+  transform: rotate(180deg);
+}
+
+table.strikeable {
+  border-collapse: collapse;
+}
+
+tr.strikethrough td {
+  position: relative;
+}
+
+tr.strikethrough td:before {
+  content: ' ';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  border-bottom: 1px solid #8492a6;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hidden {
+  scrollbar-width: none; /* Firefox */
+}
+
+// https://piccalil.li/blog/link-button/
+.link-button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  background: transparent;
+  color: currentColor;
+}

@@ -1,0 +1,7 @@
+<% if @sponsor.event.present? %>
+  <%= link_to @sponsor.event.name, @sponsor.event, class: "breadcrumb" %>
+<% end %>
+
+<h1 class="heading">New contact</h1>
+
+<%= render "sponsors/form", sponsor: @sponsor %>

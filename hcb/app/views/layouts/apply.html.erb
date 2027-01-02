@@ -1,0 +1,74 @@
+<% @is_dark = !!@dark || cookies[:theme] == "dark" || (cookies[:theme] == "system" && cookies[:system_preference] == "dark") %>
+<% @home_size = 50 %>
+<% content_for(:container_class, "container--full !px-0") %>
+<% no_app_shell %>
+
+<% @hide_seasonal_decorations = true %>
+<% if content_for?(:apply_header) || @login&.for_application? %>
+  <div class="app-begin">
+    <%= content_for?(:apply_header) ? yield(:apply_header) : render("event/applications/apply_header") %>
+    <%= yield %>
+  </div>
+<% else %>
+  <% if content_for?(:application_step) %>
+    <% steps = [
+         ["Your project", @application.teen_led? ? "Mission and activities" : "Mission, team, and funding"],
+         ["About you", "Contact details and address"],
+         ["Review", "Check your answers and submit"]
+       ] %>
+  <% end %>
+  <div class="apply-draft flex flex-col min-h-dvh" data-controller="<%= "application-autosave" if content_for?(:application_step) %>">
+    <div class="sticky top-0 z-20 bg-snow dark:bg-darkless">
+      <%= render "event/applications/apply_header" %>
+      <% if steps %>
+        <ol class="apply-draft__tabs list-none m-0" aria-label="Application progress">
+          <% steps.each_with_index do |(label, _description), index| %>
+            <% current = label == content_for(:application_step) %>
+            <li aria-current="<%= current ? "step" : "false" %>">
+              <%= render "events/transfers/step_item", number: index + 1, label:, current:, seek: false %>
+            </li>
+          <% end %>
+        </ol>
+      <% end %>
+    </div>
+    <% if content_for?(:info_pane) %>
+      <main class="apply-draft__stage app-begin__container flex-1">
+        <div class="apply-draft__intro">
+          <%= yield :info_pane %>
+          <% if steps %>
+            <ol class="apply-draft__steps list-none p-0" aria-label="Application progress">
+              <% steps.each do |label, description| %>
+                <li aria-current="<%= label == content_for(:application_step) ? "step" : "false" %>">
+                  <span><%= label %></span>
+                  <small class="text-sm muted"><%= description %></small>
+                </li>
+              <% end %>
+            </ol>
+          <% end %>
+          <aside class="apply-draft__help">
+            <h3 class="text-base m-0">Need help?</h3>
+            <%= mail_to "hcb@hackclub.com" do %>
+              <%= inline_icon "email", size: 20 %> hcb@hackclub.com
+            <% end %>
+            <%= link_to "tel:+18442372290" do %>
+              <%= inline_icon "phone", size: 20 %> +1 (844) 237-2290
+            <% end %>
+          </aside>
+        </div>
+        <div class="apply-draft__form min-w-0"><%= yield %></div>
+      </main>
+    <% else %>
+      <main class="app-begin__container flex-1 py-6"><%= yield %></main>
+    <% end %>
+    <% if content_for?(:footer) %>
+      <footer class="sticky bottom-0 z-20 bg-snow dark:bg-darkless border-solid border-0 border-t border-smoke dark:border-slate">
+        <div class="app-begin__container flex flex-wrap justify-between items-center gap-2 py-3">
+          <%= yield :footer %>
+        </div>
+      </footer>
+    <% end %>
+  </div>
+<% end %>
+
+<% @hide_flash = true %>
+<% parent_layout "application" %>

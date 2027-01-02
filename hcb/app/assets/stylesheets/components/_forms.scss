@@ -1,0 +1,750 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+input[type='date'],
+input[type='email'],
+input[type='number'],
+input[type='password'],
+input[type='search'],
+input[type='tel'],
+input[type='text'],
+input[type='url'],
+.input,
+select,
+textarea {
+  @apply dark:border-gray-700 border-gray-200;
+  -webkit-appearance: none;
+  background-color: transparent;
+  border-radius: 6px;
+  border: 1px solid rgba(200, 200, 200, 0.3);
+  color: inherit;
+  display: block;
+  font-size: 1rem;
+  min-height: 36px;
+  margin-left: 0;
+  outline: 0;
+  padding: 0.25rem 0.5rem;
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+
+  &:focus-visible {
+    outline: 0;
+  }
+
+  // Fields show the ring on any focus, not just keyboard focus: you're typing
+  // into it either way. Inline memo editors and fields inside an `.input`
+  // wrapper leave it to their surroundings (the wrapper takes the ring).
+  &:not(.transaction *, .input input):focus-within {
+    border-color: map-get($palette, info);
+    @include focus-ring(inset);
+  }
+
+  &[readonly],
+  &[disabled] {
+    cursor: no-drop;
+    color: map-get($palette, slate);
+  }
+
+  &::placeholder {
+    color: map-get($palette, divider);
+  }
+  &::-moz-placeholder {
+    color: map-get($palette, divider);
+  }
+
+  // A typed date the date range picker kept but can't use
+  // (a shadow as well: dark mode sets the border's colour more specifically)
+  &[aria-invalid='true'] {
+    border-color: map-get($palette, primary);
+    box-shadow: 0 0 0 1px map-get($palette, primary);
+  }
+}
+.input-group {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+
+  & input {
+    border: 0;
+    padding-left: 0.25rem;
+    max-width: none;
+    // The wrapper's `.input` sets the height (border included), so the field
+    // inside mustn't add its own 36px on top of it
+    min-height: 0;
+    &:focus,
+    &:focus-visible {
+      box-shadow: none;
+      outline: 0;
+    }
+  }
+
+  & svg {
+    @extend .muted;
+  }
+
+  // The expense form wraps a read-only field in a tooltip <div>
+  & > .tooltipped {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// The date range picker in forms: one field holding both dates
+.input-group--date-range {
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.875rem;
+
+  & input {
+    width: 6.5rem;
+    min-height: 0;
+    padding: 0;
+    font-size: inherit;
+    text-align: center;
+  }
+
+  // iOS zooms into fields under 16px when they're focused
+  @media (pointer: coarse) {
+    font-size: 1rem;
+
+    & input {
+      width: 7.5rem;
+    }
+  }
+
+  &:has(input:disabled) {
+    cursor: no-drop;
+    color: map-get($palette, slate);
+  }
+
+  // A typed date that can't be used. The border is the group's, so it's the
+  // date that's marked (underlined: dark mode and modals set the colour).
+  & input[aria-invalid='true'] {
+    box-shadow: none;
+    text-decoration: underline wavy map-get($palette, primary);
+  }
+}
+
+// Its calendar, wide enough for the month name and arrows on phones
+.menu__content.date-range-calendar {
+  min-width: 16rem;
+}
+
+[data-dark='true'] select:not([multiple]) option {
+  background-color: $darkless;
+}
+
+[data-dark='true'] select[multiple] option:checked,
+[data-dark='true'] select[multiple] option::selection {
+  background-color: map-get($palette, info);
+}
+
+select {
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem;
+}
+
+@layer components {
+  [data-controller*='file-upload'] {
+    @apply my-2 cursor-pointer flex;
+    user-select: none;
+
+    & input {
+      display: none !important;
+    }
+
+    & [data-file-upload-target='preview'] {
+      @extend .pop;
+      @apply px-4 font-bold;
+      width: auto;
+    }
+
+    [data-file-upload-target='preview'].active {
+      border-top-right-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+      background-color: rgba(map-get($palette, muted), 0.25);
+    }
+
+    & [data-file-upload-target='clear'] {
+      @extend .pop;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      display: none;
+    }
+
+    &.file-upload--invalid [data-file-upload-target='preview'] {
+      color: $red;
+      background-color: rgba($red, 0.1);
+      box-shadow: inset 0 0 0 1.5px $red;
+    }
+  }
+}
+
+input[type='file'] {
+  color: inherit;
+  display: block;
+  font-size: 1rem;
+  max-width: 100%;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.field--fileupload {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  .field--fileupload__label {
+    white-space: nowrap;
+    display: block;
+    padding: 5px 0;
+
+    display: block;
+    padding: 0.25rem 1rem;
+    cursor: pointer;
+    border-radius: 6px;
+
+    color: map-get($palette, info);
+    border: 1px dashed map-get($palette, info);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  .field--fileupload__field {
+    &::file-selector-button {
+      display: none;
+    }
+
+    color: $muted;
+  }
+
+  &:has([disabled]) {
+    .field--fileupload__label,
+    .field--fileupload__field {
+      color: map-get($palette, slate);
+      cursor: no-drop;
+    }
+
+    .field--fileupload__label {
+      transition: none;
+      color: $muted;
+      border-color: map-get($palette, smoke);
+
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+}
+
+.field--image-upload {
+  label:not(.previewing) {
+    outline-offset: -10px;
+    outline: 3px dashed $muted;
+  }
+
+  label {
+    background-color: $smoke;
+    color: $muted;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    height: 7.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-align: center;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    html[data-dark='true'] & {
+      background-color: $slate;
+    }
+  }
+
+  input[type='file'] {
+    display: none;
+  }
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'],
+.input--narrow {
+  max-width: 16rem !important;
+}
+
+input[type='search'] {
+  padding-left: 1rem;
+}
+
+input[type='search']::-webkit-search-decoration {
+  display: none;
+}
+
+.field_with_errors {
+  label {
+    font-weight: 500;
+    color: map-get($palette, error);
+  }
+
+  input {
+    border-color: map-get($palette, error);
+  }
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+// Stacked label-above-control fields, sized to their container. Put this on a
+// form (or any wrapper) whose fields sit inside sectioned cards — the global
+// 24rem cap on inputs would otherwise leave a ragged right edge.
+.fields {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3125rem;
+    margin-bottom: 0;
+    min-width: 0;
+  }
+
+  label {
+    color: inherit;
+    font-weight: 600;
+  }
+
+  input:not([type='checkbox'], [type='radio'], [type='submit']),
+  select,
+  textarea,
+  .input {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+$checkbox-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+
+// A checkbox rendered as a pill, for filter rows and compact tag pickers.
+.checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  box-shadow: var(--shadow-border);
+  background-color: rgba(200, 200, 200, 0.12);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition: 0.125s ease-in-out;
+  transition-property: background-color, box-shadow, color;
+
+  input[type='checkbox'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // Collapsed to zero width until checked, so unchecked pills stay quiet.
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    width: 0;
+    height: 14px;
+    margin-right: 0;
+    background-color: currentColor;
+    mask: #{$checkbox-check} center / 14px 14px no-repeat;
+    -webkit-mask: #{$checkbox-check} center / 14px 14px no-repeat;
+    transition: 0.125s ease-in-out;
+    transition-property: width, margin-right;
+  }
+
+  &:hover {
+    background-color: rgba(200, 200, 200, 0.24);
+  }
+
+  // Matches the tinted treatment the rest of the app uses for selected states,
+  // so an active filter never shouts louder than the button next to it.
+  &:has(input:checked) {
+    background-color: rgba(map-get($palette, info), 0.15);
+    box-shadow: inset 0 0 0 1px rgba(map-get($palette, info), 0.5);
+    color: darken(map-get($palette, info), 20%);
+    font-weight: 600;
+
+    html[data-dark='true'] & {
+      color: lighten(map-get($palette, info), 25%);
+    }
+
+    &::before {
+      width: 14px;
+      margin-right: 0.375rem;
+    }
+  }
+
+  &:has(input:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+// A boolean rendered as a titled, describable row — for options that need more
+// than a label to explain themselves.
+.checkbox-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-border);
+  cursor: pointer;
+  transition: 0.125s ease-in-out;
+  transition-property: background-color, box-shadow;
+
+  &:hover {
+    background-color: rgba(200, 200, 200, 0.12);
+  }
+
+  &:has(input:checked) {
+    background-color: rgba(map-get($palette, info), 0.08);
+    box-shadow: inset 0 0 0 1px rgba(map-get($palette, info), 0.4);
+  }
+
+  &:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px rgba(map-get($palette, info), 0.3);
+  }
+
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-top: 0.1875rem;
+  }
+
+  strong {
+    display: block;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+input[type='checkbox'] {
+  accent-color: map-get($palette, info);
+}
+
+.field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field--checkbox--switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 60px;
+  height: 34px;
+
+  & input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  & .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+    border-radius: 34px;
+    background-color: #e8e8e9;
+
+    [data-dark='true'] & {
+      background-color: #3f4245;
+    }
+  }
+
+  & .slider:before {
+    position: absolute;
+    content: '';
+    height: 28px;
+    width: 28px;
+    left: 3px;
+    bottom: 3px;
+    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.125);
+    transition: 0.2s;
+    border-radius: 999px;
+    background-color: #fff;
+  }
+
+  & input:focus-visible + .slider {
+    @include focus-ring;
+  }
+
+  & input:disabled + .slider {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  & input:checked + .slider {
+    background-color: $red;
+  }
+
+  & input:checked + .slider:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(26px);
+
+    [data-dark='true'] & {
+      background-color: #fff;
+    }
+  }
+
+  &:active .slider:before {
+    width: 34px;
+  }
+
+  &:active input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+}
+
+.field input[type='date'] {
+  height: 32px;
+}
+
+.actions {
+  margin-top: 1.5rem;
+}
+
+label {
+  display: block;
+  color: map-get($palette, black);
+  font-weight: 500;
+}
+
+$select: url('data:image/svg+xml,<svg width="18" height="12" viewBox="0 0 18 12" fill="%238492a6" xmlns="http://www.w3.org/2000/svg"><path d="M7.35109 10.836C7.76709 11.15 8.32908 11.5 9.00108 11.5C9.67108 11.5 10.2351 11.15 10.6511 10.836L10.6531 10.834C12.8591 9.136 14.5771 6.878 16.2491 4.68L16.2631 4.66C16.5431 4.294 16.8211 3.93 17.0991 3.568C17.7071 2.782 17.6171 1.614 16.8731 0.948C16.1091 0.262 14.9671 0.382001 14.3411 1.19C14.0631 1.55 13.7871 1.914 13.5111 2.276C12.1011 4.126 10.7031 5.96 9.00108 7.428C7.32308 5.978 5.89509 4.11 4.48909 2.27C4.21109 1.908 3.93508 1.546 3.65908 1.19C3.03308 0.38 1.89109 0.262 1.12709 0.948C0.385086 1.614 0.291086 2.78 0.901087 3.568L0.903086 3.57L1.18509 3.936L1.30508 4.094C1.44108 4.272 1.57908 4.45 1.71508 4.63L1.71982 4.63621C3.39444 6.8304 5.17513 9.16358 7.34708 10.834L7.35109 10.836Z"/></svg>');
+
+.btn.menu__toggle:not(.menu__toggle--arrowless),
+select {
+  background-image: #{$select};
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.5rem;
+}
+.btn.menu__toggle:not(.menu__toggle--arrowless) {
+  background-position: right 0.875rem center;
+  padding-right: 1.75rem !important;
+}
+
+// rails date(time) inputs
+select[name$='i)]'] {
+  width: 4.5rem;
+  display: inline-block;
+  .onboarding & {
+    flex: 1;
+    width: auto;
+    &:first-child {
+      flex: 2;
+    }
+  }
+}
+
+// rails month inputs should be wider
+select[id$='_2i'] {
+  width: 9.125rem; // magic number, makes form page_sm wide
+}
+
+fieldset,
+legend {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field--options {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+  max-width: 24rem;
+
+  &.trio {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 36rem;
+  }
+
+  strong {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  input,
+  .field_with_errors:has(> input) {
+    display: none;
+  }
+
+  input:checked + label {
+    box-shadow:
+      0 0 0 1px var(--bg-color),
+      0 0 0 3px map-get($palette, info);
+  }
+}
+
+.btn--form-option,
+.field--options label,
+form:not(.no-error-styling) .field--options .field_with_errors > label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+  line-height: 1.25;
+  color: map-get($palette, info);
+  background-color: rgba(map-get($palette, accent), 0.125);
+
+  &:hover,
+  &:focus-visible {
+    color: map-get($palette, info);
+  }
+
+  html[data-dark='true'] & {
+    color: map-get($palette, white);
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+.field--options input:disabled + label,
+.field_with_errors:has(> input:disabled) + .field_with_errors:has(> label) {
+  opacity: 0.5;
+  cursor: default;
+}
+.field_with_errors:has(> input:checked)
+  + .field_with_errors:has(> label)
+  > label {
+  background-color: rgba(map-get($palette, accent), 0.12);
+  color: rgba(map-get($palette, info), 0.7);
+
+  html[data-dark='true'] & {
+    color: rgba(map-get($palette, white), 0.7);
+  }
+
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+// Comments input
+textarea.card {
+  max-width: none;
+  border: 0;
+  transition: 0.2s ease box-shadow;
+
+  &:focus {
+    box-shadow: var(--shadow-border-md);
+  }
+}
+
+input.fit {
+  max-width: 100% !important;
+}
+
+form.grid--split,
+form section.grid--split {
+  grid-template-columns: repeat(2, 1fr);
+  grid-gap: 0.75rem !important;
+
+  .field {
+    grid-column: span 2;
+    margin-bottom: 0;
+  }
+}
+
+.grid__half {
+  grid-column: span 1 !important;
+}
+
+.dropdown-button__menu {
+  width: 100% !important;
+
+  position: absolute !important;
+  top: 110%;
+  left: 0px;
+  border-radius: 0.75rem;
+  padding: 0.3rem !important;
+
+  display: none;
+  opacity: 0;
+  z-index: 10;
+  margin-top: 8px;
+
+  [data-dark='true'] & {
+    background-color: $darkless;
+  }
+}
+
+.dropdown-button__menu div {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+
+  border-radius: inherit;
+}
+
+.dropdown-button__menu input {
+  display: none;
+}
+
+.dropdown-button__menu label {
+  padding: 0.75rem 0.75rem !important;
+  border-radius: inherit;
+}
+
+.dropdown-button__menu label p {
+  margin: 3px 0px;
+}
+
+.dropdown-button__menu input:checked + label {
+  background-color: rgba(51, 142, 218, 0.125);
+  color: inherit;
+
+  [data-dark='true'] & {
+    background-color: darken(map-get($palette, info), 15%);
+  }
+}
+
+.dropdown-button__container {
+  display: flex;
+}

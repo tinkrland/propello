@@ -1,0 +1,48 @@
+<%= turbo_frame_tag dom_id(@receiptable, :link_modal) do %>
+  <%= form_with url: link_receipts_path, method: :post, class: "relative", data: {
+        controller: "receipt-select",
+        turbo: @streams
+      } do |form| %>
+    <% if @receipts.empty? %>
+      <%= blankslate "Receipt Bin is empty" %>
+    <% else %>
+      <div class="receipt__search mb3 m0 p0">
+        <input data-receipt-select-target="search" data-action="keyup->receipt-select#search" placeholder="Search" style="max-width: none;" type="text" id="q">
+      </div>
+      <span data-receipt-select-target="select" style="display: none;">
+        <%= form.select :receipt_id, @receipts.map { |receipt| [receipt.id, receipt.id] }, include_blank: true %>
+      </span>
+
+      <%= form.hidden_field :receiptable_id, value: @receiptable.id %>
+      <%= form.hidden_field :receiptable_type, value: @receiptable.class %>
+      <%= form.hidden_field :show_link, value: @show_link %>
+      <%= (form.hidden_field :popover, value: @popover) if defined?(@popover) %>
+      <%= form.hidden_field :show_receipt_button, value: @show_receipt_button %>
+      <%= form.hidden_field :show_author_img, value: @show_author_img %>
+      <%= form.hidden_field :show_event_name, value: @show_event_name %>
+
+      <ul class="grid receipt-picker-list text-left w-100 mt0">
+        <% @receipts.each do |receipt| %>
+          <li class="flex flex-col modal__<%= receipt.id %>" id="modal_receipt_<%= receipt.id %>">
+            <%= render partial: "receipts/receipt", locals: { receipt:, selectable: true, textual_content: true, pairing: @suggested_receipt_ids.include?(receipt.id) } %>
+          </li>
+        <% end %>
+      </ul>
+
+      <%= blankslate "No receipts found", class: "mt3 mb5", data: { "receipt-select-target": "noResults" }, style: "display: none;" %>
+    <% end %>
+
+    <footer class="receipt-picker__actions flex justify-end gap-2 sticky bottom-0">
+      <%= link_to my_inbox_path, target: "_blank", class: "btn bg-muted" do %>
+        Manage receipts
+      <% end %>
+      <%= form.submit "Add to transaction", class: "btn bg-success", style: "transition: 0.2s all;", data: {
+            "receipt-select-target": "confirm",
+            controller: "turbo-frame-modal",
+            action: "turbo-frame-modal#close"
+          }, disabled: true %>
+
+    </footer>
+
+  <% end %>
+<% end %>

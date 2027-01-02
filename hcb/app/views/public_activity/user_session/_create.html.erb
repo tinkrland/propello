@@ -1,0 +1,15 @@
+<%# locals: (activity:, p:, current_user: nil, **) %>
+
+<% current_user ||= p[:current_user] %>
+
+<% if activity&.trackable&.impersonated? %>
+  <% if Authz.for(current_user).allowed_to?(:view_impersonated_logins?, :staff) %>
+    <%= render layout: "/public_activity/common", locals: { activity:, current_user: } do %>
+      impersonated <%= link_to activity.trackable.user.name, admin_user_path(activity.trackable.user) if activity.trackable.user %> on HCB
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render layout: "/public_activity/common", locals: { activity:, current_user: } do %>
+    logged into HCB<%= " on #{activity.trackable.os_info}" if activity.trackable&.os_info.present? %>
+  <% end %>
+<% end %>

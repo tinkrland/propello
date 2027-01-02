@@ -1,0 +1,378 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.card {
+  --card-bg: #ffffff;
+  background-color: $white;
+  box-shadow: var(--shadow-border-sm);
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: 0.125s ease-in-out;
+  transition-property: transform, box-shadow;
+
+  &.card--breakdown {
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(200, 200, 200, 0.3);
+  }
+
+  &.card--sunken {
+    box-shadow: none;
+    background-color: rgba(map-get($palette, smoke), 0.5);
+  }
+
+  &.b--warning {
+    box-shadow:
+      0 0 2px 0 rgba(map-get($palette, warning), 0.0625),
+      0 4px 8px 0 rgba(map-get($palette, warning), 0.125);
+  }
+
+  &.b--info {
+    box-shadow:
+      0 0 2px 0 rgba(map-get($palette, info), 0.0625),
+      0 4px 8px 0 rgba(map-get($palette, info), 0.125);
+  }
+
+  &.card--hover {
+    transition: filter 0.125s ease;
+    cursor: pointer;
+  }
+  :not(.draggable-source--is-dragging) > &.card--hover:hover,
+  &.card--hover:focus-visible {
+    transition-duration: 0s;
+    filter: brightness(0.94);
+
+    [data-dark='true'] & {
+      filter: brightness(1.05);
+    }
+
+    &:active {
+      transition-duration: 0.125s;
+      filter: brightness(0.93);
+
+      [data-dark='true'] & {
+        filter: brightness(1.1);
+      }
+    }
+  }
+
+  &.card--background-image,
+  .card__banner--top.card--background-image {
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-image:
+      linear-gradient(
+        rgba(255, 255, 255, 0.75) 0%,
+        rgba(255, 255, 255, 0.95) 90%
+      ),
+      var(--bg-image) !important;
+
+    html[data-dark='true'] & {
+      background-image:
+        linear-gradient(rgba(37, 36, 41, 0.5) 0%, rgba(37, 36, 41, 0.85) 75%),
+        var(--bg-image) !important;
+    }
+  }
+}
+
+// Flattens the payee picker's own cards when it's nested inside another card,
+// leaving other cards (e.g. callouts) alone. Transparent so the parent's inset
+// border isn't covered.
+.card--nested-flush {
+  :is(turbo-frame, [data-payee-panel]) > .card {
+    box-shadow: none;
+    border-radius: 0;
+    margin-top: 0;
+    background-color: transparent;
+  }
+
+  turbo-frame > .card {
+    padding-top: 0;
+  }
+}
+
+.podium-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem 1rem var(--radius-lg) var(--radius-lg);
+  font-weight: 700;
+  color: white;
+  padding: 12px;
+  font-size: 1.25rem;
+
+  &--first {
+    height: 13.5rem;
+    background: #d79c32;
+    font-size: 1.5rem;
+  }
+  &--second {
+    height: 9.75rem;
+    background: #757575;
+  }
+  &--third {
+    height: 7.5rem;
+    background: #bb581c;
+  }
+}
+
+.hcb-code,
+.ledger-item {
+  @extend .card;
+  @apply pb-0 mb-1 mt-3 shadow-none;
+  border: 1px solid rgba(200, 200, 200, 0.3);
+  box-shadow: var(--shadow-sm);
+  padding-top: 0px;
+}
+
+.hcb-code--info,
+.ledger-item--info {
+  @extend .details;
+  padding: 0.75rem 0;
+  gap: 5px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hcb-code--details,
+.ledger-item--details {
+  @extend .details-horiz;
+  border-top: 1px solid;
+  border-bottom: 1px solid;
+  border-color: rgba(200, 200, 200, 0.3);
+  margin: 0 calc(-1rem + 1px);
+  padding: 0.75rem 1rem;
+  background-color: rgba(245, 245, 245, 0.75);
+
+  & strong {
+    @extend .eyebrow;
+    margin-top: 0 !important;
+    margin-bottom: 0.1rem !important;
+    opacity: 0.7 !important;
+    white-space: nowrap !important;
+  }
+
+  html[data-dark='true'] & {
+    background-color: rgba(50, 50, 55, 0.5);
+  }
+
+  & p {
+    flex-direction: column;
+  }
+
+  @media (max-width: 640px) {
+    gap: 10px;
+  }
+}
+
+.hcb-code--heading .badge {
+  margin: 0px;
+}
+
+.hcb-code--footer,
+.ledger-item--footer {
+  padding: 0.75rem 1rem;
+  font-style: italic;
+  text-align: center;
+  font-size: 0.875rem;
+  margin-left: -16px !important;
+  margin-right: -16px !important;
+  border-top: 1px solid rgba(200, 200, 200, 0.3);
+  background-color: rgba(245, 245, 245, 0.75);
+  html[data-dark='true'] & {
+    background-color: rgba(50, 50, 55, 0.5);
+  }
+}
+
+.draggable-mirror {
+  z-index: 999;
+}
+
+// Let touches on a drag handle start a drag instead of scrolling the page.
+.draggable-handle {
+  touch-action: none;
+}
+
+// Cards without a handle are picked up with a long press on touch screens,
+// which must not open the link's preview menu or select the card's text.
+[data-controller~='sortable']:not([data-sortable-handle-value]) > .draggable {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.draggable-source--is-dragging .card,
+.draggable-source--is-dragging.card {
+  opacity: 0.5;
+}
+
+a.card {
+  text-decoration: none;
+}
+
+.card h1,
+.card h2 {
+  margin-right: 0;
+  width: 100%;
+}
+
+.card__darker {
+  background: darken(map-get($palette, snow), 1%);
+}
+
+.card__banner {
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem;
+  line-height: 1.25;
+}
+.card__banner--top {
+  margin-top: -1rem;
+  margin-bottom: 1rem;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+.card__banner--bottom {
+  margin-top: 1rem;
+  margin-bottom: -1rem;
+}
+
+.error-card {
+  @extend .card;
+  max-width: 32rem;
+  border: 1px solid map-get($palette, error);
+  margin-bottom: 1.5rem;
+  box-shadow:
+    0 0 2px 0 rgba(map-get($palette, error), 0.025),
+    0 4px 8px 0 rgba(map-get($palette, error), 0.125);
+
+  h2 {
+    color: map-get($palette, error);
+    border-bottom-color: map-get($palette, primary);
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+
+  ul {
+    margin-bottom: 0;
+    padding-left: 1.5rem;
+  }
+}
+
+.banner {
+  @extend .card;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1rem;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.banner--archived {
+  background-color: lighten(map-get($palette, pending), 40%);
+  border: 1px solid map-get($palette, pending);
+  color: map-get($palette, slate);
+  a {
+    color: inherit;
+  }
+  .mention {
+    margin: 0 0.125rem;
+    color: inherit;
+    font-weight: inherit;
+  }
+}
+
+.flash {
+  @extend .card;
+  border: 1px solid currentColor;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+
+  &.success {
+    color: map-get($palette, success);
+    background-color: rgba(map-get($palette, success), 0.125);
+  }
+  &.info {
+    color: map-get($palette, info);
+    background-color: rgba(map-get($palette, info), 0.125);
+  }
+  &.error {
+    color: map-get($palette, error);
+    background-color: rgba(map-get($palette, error), 0.125);
+  }
+}
+
+// A flash that floats over the page instead of sitting in the flow. Slides up
+// on arrival, then back down on its own after 5 seconds or when closed. Errors
+// stay until closed, so they can't vanish before they're read.
+.flash--toast {
+  --flash-offset: 1rem;
+  animation:
+    flash-slide-in 0.5s,
+    flash-slide-out 0.5s 5s forwards;
+
+  // The flash tints are translucent, which is fine in the page flow but lets
+  // whatever is underneath show through a floating toast. Cover it with the
+  // same tint (flash text is the tint colour) mixed onto an opaque surface.
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: color-mix(in srgb, currentColor 12.5%, #{$white});
+
+    html[data-dark='true'] & {
+      background-color: color-mix(in srgb, currentColor 25%, #{$darkless});
+    }
+  }
+
+  &.error,
+  &.alert {
+    animation: flash-slide-in 0.5s;
+  }
+
+  // Dismissed with the close button.
+  &[hidden] {
+    translate: 0 calc(100% + var(--flash-offset));
+    display: none;
+    transition-property: translate, display;
+    transition-duration: 0.5s;
+    transition-behavior: allow-discrete;
+  }
+}
+
+@keyframes flash-slide-out {
+  to {
+    translate: 0 calc(100% + var(--flash-offset, 0));
+    visibility: hidden;
+    display: none;
+  }
+}
+
+@keyframes flash-slide-in {
+  from {
+    translate: 0 calc(100% + var(--flash-offset, 0));
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+#card-pin {
+  width: 64px;
+}
+.hcb-code--details-admin-tool p,
+.ledger-item--details-admin-tool p {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}

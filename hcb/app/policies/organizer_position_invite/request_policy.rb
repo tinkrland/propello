@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+class OrganizerPositionInvite::RequestPolicy < ApplicationPolicy
+  def create? = record.requester == user && record.link.active?
+  def approve? = admin_or_manager?
+  def deny? = admin_or_manager? || record.requester == user
+
+  private
+
+  def membership_event = record.link.event
+
+end

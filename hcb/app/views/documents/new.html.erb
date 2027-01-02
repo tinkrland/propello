@@ -1,0 +1,6 @@
+<% page_xs %>
+<%= render "events/nav" if !@event.nil? %>
+
+<h1>New document</h1>
+
+<%= render "documents/form", document: @document %>
